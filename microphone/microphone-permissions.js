@@ -1,0 +1,54 @@
+/* global chrome */
+
+/**
+ * This file is responsible for:
+ *   - Acquiring permissions to the user's microphone
+ *   - Note that this file only handles the case where the permission is available. If not,
+ *     we request permissions from the onboarding page.
+ */
+
+import { TIMEOUTS } from '../constants.js';
+
+const request = async () => {
+  try {
+    console.log('MicrophonePermissions: Requesting microphone access...');
+    await startRequest();
+    console.log('MicrophonePermissions: Microphone access granted');
+    return true;
+  } catch (e) {
+    console.error('MicrophonePermissions: Error:', e.name, e.message);
+    if (e.name === 'NotAllowedError' || e.name === 'TimeoutError') {
+      // Due to chrome extension limitations, microphone permissions may need to be requested
+      // from a separate onboarding tab the first time.
+      console.log('MicrophonePermissions: Opening onboarding page...');
+      startOnboarding();
+      return false;
+    }
+    throw e;
+  }
+};
+
+const requestMicrophone = async () => {
+  await navigator.mediaDevices.getUserMedia({ audio: true });
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const startRequest = async () => {
+  const sleeper = sleep(TIMEOUTS.PERMISSION_REQUEST).then(() => {
+    const error = new Error('Permission Timed Out');
+    error.name = 'TimeoutError';
+    throw error;
+  });
+  await Promise.race([requestMicrophone(), sleeper]);
+};
+
+const startOnboarding = async () => {
+  await chrome.tabs.create({
+    url: chrome.extension.getURL('onboarding/onboard.html'),
+  });
+};
+
+export default {
+  request,
+};

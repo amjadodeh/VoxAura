@@ -1,0 +1,58 @@
+{
+    "name": "VoxAura",
+    "version": "1.8.0",
+    "description": "Voice activated browsing of Chrome.",
+    "manifest_version": 2,
+    "permissions": [
+        "tabs", 
+        "activeTab",
+        "windows",
+        "storage",
+        "https://*/*"
+    ],
+    "content_security_policy": "script-src 'self' 'unsafe-eval' 'wasm-eval'; object-src 'self'",
+    "background": {
+        "page": "background.html",
+        "persistent": true
+    },
+    "browser_action": {
+        "default_icon": {
+          "16": "assets/icon16.png",
+          "32": "assets/icon32.png",
+          "48": "assets/icon48.png",
+          "128": "assets/icon128.png"
+        }
+    },
+    "commands": {
+        "_execute_browser_action": {
+            "suggested_key": {
+              "default": "Ctrl+Shift+O",
+              "windows": "Ctrl+Shift+O",
+              "mac": "Command+Shift+O",
+              "linux": "Ctrl+Shift+O"
+            }
+        }
+    },
+    "icons": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    },
+    "content_scripts": [
+      {
+        "matches": ["https://*/*", "http://*/*"],
+        "js": [
+          "communication/responder.js",
+          "communication/communication.js",
+          "content/transcription-display.js"
+        ],
+        "run_at": "document_idle",
+        "all_frames": false
+      }
+    ],
+    "web_accessible_resources": [
+      "public/*",
+      "lib/*"
+    ]
+  }
